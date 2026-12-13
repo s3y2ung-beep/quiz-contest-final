@@ -8,7 +8,7 @@
 - 역할: 출제자(setter), 응시자(player), 외부인(로그인 안 한 사람)
 - 스택: Next.js(App Router) + Vercel 배포 + Supabase(DB, 인증, RLS) + 깃허브 로그인 + AI 문항 초안(OpenRouter)
 - 문서 위치: PRD `docs/PRD.md`, 설계 `docs/DESIGN.md`, 구현 계획 `docs/PLAN.md`, 시험 계획 `docs/TEST-PLAN.md`
-- 현재 상태: 코드가 아직 없음. 실행·시험 명령은 앱을 만든 뒤 이 파일에 채운다(없는 명령을 지어내지 않는다).
+- 현재 상태: Next.js 뼈대와 DB 마이그레이션(`db/migrations/001_init.sql`)이 있고 화면과 서버 로직은 구현 중이다. 실행·시험 명령은 확인한 것만 이 파일에 채운다(없는 명령을 지어내지 않는다).
 
 ## 반드시 지킬 규칙 (공고 2장 요약, 어기면 감점)
 
