@@ -150,9 +150,9 @@ from (
 ### 7.3 AI 문항 초안
 1. `ai-draft` → `POST /api/ai-draft`(대회 id, 자료 글)
 2. 서버: 로그인과 setter 소유, 시작 전, 자료 길이 상한(예: 8,000자)을 확인하고 자료를 저장
-3. OpenRouter 호출(시간 제한 20초, 모델은 `AI_MODEL`). 응답은 JSON 형식을 검사하고 최대 5문항만 받음
+3. OpenRouter 호출. 1차 `nvidia/nemotron-3-ultra-550b-a55b:free`(시간 제한 25초)가 응답하지 않거나 오류(한도 초과 포함)이면 2차 `nvidia/nemotron-3.5-super-vl:free`(25초)로 넘어감. 모델 이름은 환경 변수 `AI_MODEL_PRIMARY`, `AI_MODEL_FALLBACK`으로 바꿀 수 있고 없으면 이 기본값을 씀. 응답은 JSON 형식을 검사하고 최대 5문항만 받음
 4. 각 초안을 `approved = false`, `source_kind = 'ai'`로 저장. 승인은 5.3 조건을 따로 통과해야 함
-5. 호출 실패, 시간 초과, 형식 오류는 `result`에 「실패」로 시작하는 문구를 보이고 손으로 넣는 칸을 안내함. 오류 메시지에 키나 내부 정보를 넣지 않음
+5. 두 모델 모두 호출 실패, 시간 초과, 형식 오류이면 `result`에 「실패」로 시작하는 문구를 보이고 손으로 넣는 칸을 안내함. 오류 메시지에 키나 내부 정보를 넣지 않음
 
 ### 7.4 시각 처리
 - 입력 문자열에 오프셋이 없으면 `+09:00`을 붙여 `timestamptz`로 넘긴다. 서버(UTC)의 로컬 시각 해석에 기대지 않는다.
@@ -181,7 +181,7 @@ from (
 - 배포: Vercel, 기본 브랜치 `main`으로 Production 배포. 마감 뒤에는 바꾸지 않는다.
 - Supabase: 이 과제용 프로젝트 하나. 깃허브 로그인 공급자를 켜고 리다이렉트 URL에 배포 주소를 등록한다. 깃허브 OAuth App의 Client secret은 클로드와의 대화에 붙여 넣지 않고 브라우저에서 직접 Supabase에 넣는다(강의 8.5.2항).
 - 채점용 계정 5개: 가입 확인 메일 없이 로그인되도록 Authentication 설정에서 이메일 확인을 끄거나 확인된 상태로 만든다. `qz_profiles`에 역할을 미리 넣는다.
-- Vercel 환경 변수: `OPENROUTER_API_KEY`, `AI_MODEL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. 시스템 환경 변수 노출을 켜서 `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`를 쓴다.
+- Vercel 환경 변수: `OPENROUTER_API_KEY`, `AI_MODEL_PRIMARY`와 `AI_MODEL_FALLBACK`(선택), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. 시스템 환경 변수 노출을 켜서 `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`를 쓴다.
 - DB 정의는 마이그레이션 파일로 관리하고 마감 판을 `db/schema.sql`로 내보낸다.
 
 ## 10. 알려진 위험과 대응
