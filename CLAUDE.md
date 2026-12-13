@@ -33,6 +33,7 @@
 ## 보안 규칙
 
 - secret 키(service_role), 오픈라우터 키, DB 비밀번호는 코드, 커밋, 로그, 문서에 쓰지 않는다. 서버 쪽 환경 변수에만 둔다. `.env*`는 `.gitignore`에 넣고 커밋 전에 `git diff --cached`로 확인한다.
+- 커밋 전 절차: `/pre-commit-check`(`.claude/commands/pre-commit-check.md`)를 따른다. 스테이징한 내용을 `git diff --cached`로 직접 읽고(`--stat`, `--name-only`는 확인으로 치지 않음), 검사 스크립트 `.claude/hooks/pre-commit-secrets.sh`를 실행한다. 이 스크립트는 `.git/hooks/pre-commit`으로 설치하여 커밋할 때 자동으로도 돈다(훅은 추적되지 않으므로 새로 클론하면 다시 설치한다).
 - 브라우저에는 Supabase 주소와 publishable 키만 내려보낸다.
 - 모든 테이블은 RLS를 켜고, 정책은 최소 권한으로 쓴다. 권한 검사는 서버 코드와 DB 양쪽에 둔다.
 - 클라이언트 입력은 모두 서버에서 다시 검증한다(길이, 형식, 소유자, 상태, 시각).
