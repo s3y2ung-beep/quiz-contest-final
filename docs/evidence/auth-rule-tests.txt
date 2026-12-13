@@ -1,0 +1,75 @@
+# 로그인 상태 규칙 시험 (TEST-PLAN B, C 일부)
+# 시작: 2026-12-13T17:03:08.290Z (UTC)
+# 시험 전용 계정: 출제자 1, 응시자 2 (가입 API로 생성, 이메일 도메인 example.com)
+
+## 역할과 프로필
+PASS [B8] 이미 정한 역할을 다시 정하기(응시자→출제자) → HTTP 400 막힘: 역할은 이미 정해졌고 바꿀 수 없음
+PASS [B8] 프로필 역할을 직접 PATCH로 바꾸기 → HTTP 403 permission denied for table qz_profiles
+PASS [C?] 응시자가 대회를 직접 삽입 → HTTP 403 new row violates row-level security policy for table "qz_contests"
+
+## 대회 만들기(출제자)
+PASS [B6] 길이 5분 대회(6분 미만) → HTTP 400 new row for relation "qz_contests" violates check constraint "qz_contests_length"
+PASS [B6] 길이 25시간 대회(24시간 초과) → HTTP 400 new row for relation "qz_contests" violates check constraint "qz_contests_length"
+PASS [B6] 시작 시각이 과거인 대회 → HTTP 400 막힘: 시작 시각은 지금 이후여야 함
+PASS [B6] 정상 대회(길이 6분, 110초 뒤 시작) → HTTP 201 
+
+## 자료와 문항(시작 전)
+PASS [B5] 자료 저장(시작 전) → HTTP 201 
+문항 5개를 초안으로 저장함
+PASS [R7-직접승인] 문항을 처음부터 approved=true로 삽입 → HTTP 403 permission denied for table qz_questions
+PASS [B9-1] 최상급(가장)이 있는데 판단 기준이 없는 문항 승인 → HTTP 400 막힘: 최상급 표현이 있어 판단 기준이 필요함
+PASS [B9-1] 같은 문항에 판단 기준을 넣고 승인 → HTTP 200 
+PASS [B9-2] 근거 문장이 자료에 없는 문항 승인 → HTTP 400 막힘: 근거 문장이 대회 자료에 없음
+PASS [B9-3] 근거 출처가 비어 있는 문항 승인 → HTTP 400 막힘: 근거의 출처가 필요함
+PASS [B9-4] 선택지 4개가 서로 다르지 않은 문항 승인 → HTTP 400 막힘: 선택지 4개가 서로 달라야 함
+정상 문항 5개를 승인함
+
+## 시작 전 응시와 정답 노출
+PASS [B1] 시작 시각 전에 응시 시작 → HTTP 400 막힘: 대회 시간이 아님
+PASS [C2] 응시자가 qz_questions를 직접 조회(정답 열 포함) → HTTP 200 (변경된 행 0개)
+PASS [C2] 응시자가 qz_contest_sources를 직접 조회 → HTTP 200 (변경된 행 0개)
+PASS [B?] 출제자가 자기 대회에 응시 시작(역할 막힘) → HTTP 400 막힘: 응시자만 응시할 수 있음
+PASS [C?] 응시자가 출제자용 응시 목록 호출 → HTTP 400 막힘: 이 대회의 출제자만 볼 수 있음
+
+(시작 시각까지 111초 기다림)
+## 시작 뒤 수정 금지
+PASS [B5] 시작 뒤 문항 본문 수정 → HTTP 400 막힘: 대회가 시작되어 문항을 바꿀 수 없음
+PASS [B5] 시작 뒤 정답 번호 수정 → HTTP 400 막힘: 대회가 시작되어 문항을 바꿀 수 없음
+PASS [B5] 시작 뒤 승인 취소 → HTTP 400 막힘: 대회가 시작되어 문항을 바꿀 수 없음
+PASS [B5] 시작 뒤 문항 삭제 → HTTP 400 막힘: 대회가 시작되어 문항을 바꿀 수 없음
+PASS [B5] 시작 뒤 문항 추가 → HTTP 400 막힘: 대회가 시작되어 문항을 바꿀 수 없음
+PASS [B5] 시작 뒤 대회 시각 수정 → HTTP 400 막힘: 대회가 시작되어 바꿀 수 없음
+PASS [B5] 시작 뒤 대회 이름 수정 → HTTP 400 막힘: 대회가 시작되어 바꿀 수 없음
+PASS [B5] 시작 뒤 자료 수정 → HTTP 400 막힘: 대회가 시작되어 자료를 바꿀 수 없음
+
+## 응시(1회, 이어하기, 정답 숨김, 섞기)
+PASS [B2] 응시자1 응시 시작 → HTTP 200 
+PASS [B2] 응시자1 다시 시작 요청은 같은 응시를 이음 → HTTP 200 
+PASS [B2] 응시자2 응시 시작 → HTTP 200 
+PASS [B4] 응시 화면 응답에 정답 정보가 없음 → HTTP 200 
+PASS [B11] 두 응시자의 문항, 선택지 순서가 다름: p1=d1c4:2341,36b9:4123,6304:2431,e8a4:3124,90e3:4321 / p2=6304:2341,90e3:1324,d1c4:3421,36b9:2314,e8a4:3412
+      응시자1 deadline − server_now = 299.872초 (5분=300초여야 함)
+PASS [C?] 응시자2가 응시자1의 응시 이탈 기록 → HTTP 400 막힘: 기록할 수 없는 응시임
+PASS [B12] 응시자1 이탈 기록 +1 → HTTP 200 
+PASS [B12] 응시자1 이탈 기록 +1(두 번째) → HTTP 200 
+PASS [C?] 응시자가 점수를 직접 PATCH → HTTP 403 permission denied for table qz_attempts
+PASS [C?] 응시자가 응답을 직접 삽입 → HTTP 403 permission denied for table qz_responses
+
+## 제출, 점수, 순위표, 정답 공개
+PASS [B3] 응시자1 제한 시간 안에 제출(5문제 모두 정답) → HTTP 200 score=5 
+PASS [B3] 응시자1 제출 뒤 다시 제출(수정) → HTTP 400 막힘: 이미 냈음
+PASS [B12] 제출 뒤 이탈 기록 → HTTP 400 막힘: 기록할 수 없는 응시임
+PASS [B4] 정답 공개 시각 전 내 답안 응답에 정답 정보가 없음 → HTTP 200 revealed=false 
+PASS [B10] 외부인(비로그인) 순위표 조회: 응시자1 1건, 이메일 없음, 열은 rank/name/score/elapsed뿐 → HTTP 200 [{"rank":1,"name":"시험응시자1","score":5,"elapsed":0}] 
+PASS [B12] 출제자 응시 목록에서 응시자1의 이탈 횟수가 2 → HTTP 200 
+
+(응시자2 지각 제출을 위해 303초 기다림)
+PASS [B3] 응시자2 제한 시간(5분) 뒤 제출은 접수하되 지각 0점 → HTTP 200 kind=late score=0 
+PASS [B10] 지각 제출은 순위표에서 빠짐(응시자1만 남음) → HTTP 200 
+
+(정답 공개 시각까지 357초 기다림)
+PASS [B4] 공개 직전에도 정답 정보 없음 → HTTP 200 
+PASS [B4] 정답 공개 시각(종료+5분) 뒤에는 정답이 보임 → HTTP 200 
+
+# 결과: PASS 47건, FAIL 0건
+# 끝: 2026-12-13T17:16:04.569Z (UTC)
