@@ -1,0 +1,77 @@
+# 비로그인 직접 요청 시험 (TEST-PLAN C1, C2, C9, C11 일부)
+# 실행 시각: 2026-12-14 01:58:42 +0900
+# 대상: Supabase 프로젝트 qzbtekjdkudxzkguhoez (001_init.sql 적용 뒤), 코드 커밋 39103bc
+# 방법: publishable 키(공개 값)로 Data API에 직접 요청. 키 값은 이 파일에 쓰지 않음.
+
+$ GET /rest/v1/qz_profiles?select=*&limit=3
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}
+[HTTP 401]
+
+$ GET /rest/v1/qz_contests?select=*&limit=3
+[]
+[HTTP 200]
+
+$ GET /rest/v1/qz_contest_sources?select=*&limit=3
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_contest_sources TO anon;","message":"permission denied for table qz_contest_sources"}
+[HTTP 401]
+
+$ GET /rest/v1/qz_questions?select=*&limit=3
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_questions TO anon;","message":"permission denied for table qz_questions"}
+[HTTP 401]
+
+$ GET /rest/v1/qz_attempts?select=*&limit=3
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_attempts TO anon;","message":"permission denied for table qz_attempts"}
+[HTTP 401]
+
+$ GET /rest/v1/qz_responses?select=*&limit=3
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_responses TO anon;","message":"permission denied for table qz_responses"}
+[HTTP 401]
+
+$ GET /rest/v1/qz_questions?select=correct_choice&limit=3 (정답 열 직접 조회)
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.qz_questions TO anon;","message":"permission denied for table qz_questions"}
+[HTTP 401]
+
+$ POST /rest/v1/rpc/qz_start_attempt
+{"code":"42501","details":null,"hint":null,"message":"permission denied for function qz_start_attempt"}
+[HTTP 401]
+
+$ POST /rest/v1/rpc/qz_get_attempt
+{"code":"42501","details":null,"hint":null,"message":"permission denied for function qz_get_attempt"}
+[HTTP 401]
+
+$ POST /rest/v1/rpc/qz_my_answers
+{"code":"42501","details":null,"hint":null,"message":"permission denied for function qz_my_answers"}
+[HTTP 401]
+
+$ POST /rest/v1/rpc/qz_list_attempts
+{"code":"42501","details":null,"hint":null,"message":"permission denied for function qz_list_attempts"}
+[HTTP 401]
+
+$ POST /rest/v1/rpc/qz_record_leave
+{"code":"42501","details":null,"hint":null,"message":"permission denied for function qz_record_leave"}
+[HTTP 401]
+
+$ POST /rest/v1/rpc/qz_submit_answers
+{"code":"42501","details":null,"hint":null,"message":"permission denied for function qz_submit_answers"}
+[HTTP 401]
+
+$ POST /rest/v1/rpc/qz_init_profile
+{"code":"42501","details":null,"hint":null,"message":"permission denied for function qz_init_profile"}
+[HTTP 401]
+
+$ POST /rest/v1/rpc/qz_leaderboard (공개여야 함)
+[]
+[HTTP 200]
+
+$ POST /rest/v1/rpc/qz_contest_status (공개여야 함)
+{"now": "2026-12-13T16:58:47.684907+00:00", "submitted": false, "has_attempt": false, "approved_count": 0}
+[HTTP 200]
+
+$ POST /rest/v1/qz_contests (직접 삽입)
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_contests TO anon;","message":"permission denied for table qz_contests"}
+[HTTP 401]
+
+$ POST /rest/v1/qz_profiles (직접 삽입, 역할을 setter로)
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.qz_profiles TO anon;","message":"permission denied for table qz_profiles"}
+[HTTP 401]
+
