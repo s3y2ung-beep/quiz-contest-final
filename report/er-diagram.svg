@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" font-family="Malgun Gothic, sans-serif" font-size="13">
+<rect width="900" height="600" fill="#ffffff"/>
+<text x="450" y="26" text-anchor="middle" font-size="16" font-weight="bold">ER 다이어그램 (db/schema.sql 기준)</text>
+<g stroke="#333" stroke-width="1.5" fill="none">
+<!-- profiles -> contests (setter_id) -->
+<line x1="250" y1="130" x2="300" y2="130"/>
+<!-- contests -> sources -->
+<line x1="540" y1="130" x2="600" y2="130"/>
+<!-- profiles -> attempts (player_id) -->
+<line x1="145" y1="200" x2="145" y2="270"/>
+<!-- contests -> questions -->
+<line x1="440" y1="200" x2="440" y2="270"/>
+<!-- contests -> attempts -->
+<polyline points="320,200 320,235 230,235 230,270"/>
+<!-- questions -> responses -->
+<line x1="590" y1="370" x2="640" y2="370"/>
+<!-- attempts -> responses (아래로 돌아감) -->
+<polyline points="145,470 145,520 750,520 750,470"/>
+</g>
+<g stroke="#333" stroke-width="1.5" fill="#f4f7ff">
+<rect x="40" y="60" width="210" height="140"/><rect x="300" y="60" width="240" height="140"/><rect x="600" y="60" width="260" height="140"/>
+<rect x="40" y="270" width="250" height="200"/><rect x="340" y="270" width="250" height="200"/><rect x="640" y="270" width="220" height="200"/>
+</g>
+<g>
+<text x="145" y="82" text-anchor="middle" font-weight="bold">qz_profiles</text>
+<text x="52" y="106">PK user_id → auth.users</text><text x="52" y="126">display_name</text><text x="52" y="146">role (setter | player, 변경 불가)</text>
+<text x="420" y="82" text-anchor="middle" font-weight="bold">qz_contests</text>
+<text x="312" y="106">PK id</text><text x="312" y="126">FK setter_id → qz_profiles</text><text x="312" y="146">title</text><text x="312" y="166">starts_at, ends_at (6분~24시간)</text><text x="312" y="186">created_at</text>
+<text x="730" y="82" text-anchor="middle" font-weight="bold">qz_contest_sources</text>
+<text x="612" y="106">PK, FK contest_id → qz_contests</text><text x="612" y="126">source_text (출제자만 읽음)</text>
+<text x="165" y="292" text-anchor="middle" font-weight="bold">qz_attempts</text>
+<text x="52" y="316">PK id</text><text x="52" y="336">FK contest_id → qz_contests</text><text x="52" y="356">FK player_id → qz_profiles</text><text x="52" y="376">UNIQUE (contest_id, player_id)</text><text x="52" y="396">started_at, submitted_at, score</text><text x="52" y="416">late, leave_count</text><text x="52" y="436">layout (섞은 문항·선택지 순서)</text>
+<text x="465" y="292" text-anchor="middle" font-weight="bold">qz_questions</text>
+<text x="352" y="316">PK id</text><text x="352" y="336">FK contest_id → qz_contests</text><text x="352" y="356">body, choices(4개), correct_choice</text><text x="352" y="376">approved, criterion</text><text x="352" y="396">evidence, evidence_source</text><text x="352" y="416">source_kind, created_at</text>
+<text x="750" y="292" text-anchor="middle" font-weight="bold">qz_responses</text>
+<text x="652" y="316">PK (attempt_id, question_id)</text><text x="652" y="336">FK attempt_id → qz_attempts</text><text x="652" y="356">FK question_id → qz_questions</text><text x="652" y="376">choice (1~4, 섞기 전 번호)</text>
+</g>
+<g font-size="12" fill="#a33">
+<text x="256" y="124">1</text><text x="284" y="124">N</text>
+<text x="546" y="124">1</text><text x="586" y="124">1</text>
+<text x="150" y="216">1</text><text x="150" y="264">N</text>
+<text x="446" y="216">1</text><text x="446" y="264">N</text>
+<text x="326" y="216">1</text><text x="236" y="264">N</text>
+<text x="596" y="364">1</text><text x="624" y="364">N</text>
+<text x="150" y="490">1</text><text x="756" y="490">N</text>
+</g>
+<text x="450" y="560" text-anchor="middle" fill="#555">출제자(setter) 1:대회 N, 응시자(player) 1:응시 N, 응시는 (대회, 응시자)마다 1개, 응시 1:응답 N, 문항 1:응답 N</text>
+<text x="450" y="582" text-anchor="middle" fill="#555">qz_attempts, qz_responses는 직접 접근 권한이 없고 RPC 함수로만 읽고 쓴다</text>
+</svg>
