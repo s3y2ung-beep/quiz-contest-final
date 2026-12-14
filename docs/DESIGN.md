@@ -80,7 +80,7 @@ erDiagram
 | `qz_profiles_role_lock` | profiles 수정 | role 변경 거부 | R-23, S-10 |
 | `qz_contests_guard` | contests 추가, 수정 | 추가: starts_at ≥ now(), 길이 범위. 수정: now() ≥ starts_at이면 거부, 수정 후 값도 검증, setter_id 변경 거부 | R-02, R-06, S-04 |
 | `qz_questions_guard` | questions 추가, 수정, 삭제 | 소속 대회의 starts_at이 지났으면 거부(승인과 취소 포함). 승인 전환 시 5.3의 승인 조건 검사 | R-05, R-06, S-07 |
-| `qz_sources_guard` | sources 추가, 수정 | 시작 시각 뒤 수정 거부 | R-06 |
+| `qz_sources_guard` | sources 추가, 수정 | 시작 시각 뒤 수정 거부. 승인한 문항 가운데 근거 문장이 새 자료에 없는 것이 있으면 거부(마이그레이션 002에서 더함, 증거 `docs/evidence/b1-source-change-after-approval.md`) | R-05b, R-06 |
 
 ### 5.2 RPC 함수(모두 서버 시각 `now()` 기준)
 
