@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# 교수님 자료(저장소에 올리지 않음)
+docs/reference/
