@@ -6,8 +6,6 @@
 - 제출자: 1938 박소영
 - 저장소: https://github.com/s3y2ung-beep/quiz-contest-final
 
-> 상태 표시: 이 README는 설계(`docs/DESIGN.md`) 기준으로 쓴 것이다. 구현이 끝나기 전의 문장은 구현 결과와 다를 수 있으므로 마감 전에 다시 확인한다.
-
 ## 쓰는 법
 
 ### 외부인(로그인 안 함)
