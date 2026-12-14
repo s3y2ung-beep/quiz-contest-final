@@ -2,7 +2,7 @@
 
 데이터과학 미니프로젝트 기말 대체 과제. 출제자가 퀴즈 대회를 열고, 응시자가 제한 시간(5분) 안에 풀고, 앱이 순위표를 보여 준다.
 
-- 앱 주소: (Vercel 배포 후 기입)
+- 앱 주소: https://quiz-contest-final-seven.vercel.app/
 - 제출자: 1938 박소영
 - 저장소: https://github.com/s3y2ung-beep/quiz-contest-final
 
