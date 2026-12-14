@@ -41,7 +41,7 @@ ER 다이어그램: `report/er-diagram.svg`(PDF에 그림으로 넣기, 렌더�
 
 ### 2.4 MCP 대화 화면 3가지
 
-1. Playwright MCP로 배포 앱 기능을 시험한 대화 화면: 비로그인 첫 화면(대회 목록, build-sha, submitter), 외부인의 순위표 열람, 깃허브 로그인 단추의 github.com 이동과 `/auth/callback` 복귀, 비로그인의 `/attempt` 접근이 `/login`으로 보내지는 것 4가지를 확인했다. `[캡처 필요: 요청 문장과 Playwright 호출 줄이 한 화면에 보이는 캡처 1장]`
+1. Playwright MCP로 배포 앱 기능을 시험한 대화 화면: 비로그인 첫 화면(대회 목록, build-sha, submitter), 외부인의 순위표 열람, 깃허브 로그인 단추의 github.com 이동과 `/auth/callback` 복귀, 비로그인의 `/attempt` 접근이 `/login`으로 보내지는 것 4가지를 확인했다. 캡처: `report/captures/mcp-playwright-1-request.png`(요청 문장, 세션 제목 「Supabase MCP 등록 여부」, 「1시간 전」 표시), `mcp-playwright-2-calls.png`(펼친 Playwright 호출 줄: Navigate to a URL, Page snapshot, Evaluate JavaScript, Click, List network requests). 같은 세션의 1단계 결과는 「login-github가 첫 화면에 없다」였고(공고 2.6.1은 로그인 칸이 `/login`에 있어도 된다고 함), 코드는 고치지 않았다.
 2. Supabase MCP로 접근 설정을 확인한 화면(읽기 전용): 6개 표의 RLS 켜짐, 정책 6개, 표 권한, anon이 부를 수 있는 함수. 결과가 `db/schema.sql`과 일치했다.
 3. Supabase MCP로 접근 설정을 바꾼 화면: `qz_responses`에 시험용 정책 `qz_tmp_test`(`for select to authenticated using (false)`)를 만들고, 확인한 뒤 지우고, 정책 목록이 다시 비어 있음(`[]`)을 확인했다(`execute_sql`, 마이그레이션 이력에는 남지 않음). 이어서 출제자 계정으로 `qz_responses`, `qz_attempts` 조회와 `qz_responses` 추가 요청을 보내 모두 HTTP 403(`permission denied`)을 확인했다. 이 403은 표 권한 때문이라 정책 제거 자체의 증거는 아니며 정책 제거는 `pg_policies` 조회 결과로 확인했다.
 4. 이 세션이 직접 한 DB 작업은 읽기 조회, 마이그레이션 002 적용 확인, 시험 데이터 삽입과 삭제(`execute_sql`)다. 스키마(`db/schema.sql`)는 마이그레이션 002 이후 바뀌지 않았다.
