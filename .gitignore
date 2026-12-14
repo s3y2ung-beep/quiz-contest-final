@@ -45,9 +45,8 @@ next-env.d.ts
 # 교수님 자료(저장소에 올리지 않음)
 docs/reference/
 
-# 제출용 보고서와 만드는 도구(학번 포함, 저장소에 올리지 않음)
+# 보고서 원본(DOCX)과 만드는 도구(PDF는 저장소 report/에 둔다)
 report/report.docx
-report/report.pdf
 report/build_report.py
 report/export_pdf.ps1
 report/toc_pages.py
