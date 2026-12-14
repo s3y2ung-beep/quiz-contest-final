@@ -11,7 +11,9 @@
 
 ## 2. 본문
 
-### 2.1 앱 화면의 구성 [캡처 필요]
+### 2.1 앱 화면의 구성
+
+캡처(모두 `build-sha` 86e2e2b가 보임, `report/captures/`): 외부인 `outsider-home.jpg`, `outsider-leaderboard.jpg` / 출제자 `setter-contest-top.jpg`, `setter-attempts-leaderboard.jpg` / 응시자 `player-before-start.jpg`, `player-start-button.jpg`, `attempt-top.jpg`, `attempt-bottom.jpg`, `player-my-answers-top.jpg`, `player-my-answers-leaderboard.jpg`. 주의: 응시 시작 전 화면(`player-before-start`, `player-start-button`, `attempt-*`)은 캡처용 대회를 앱 화면이 아니라 SQL로 만들어(트리거는 그대로 작동) 찍은 것이다. 그 대회는 찍은 뒤 지웠다.
 
 - 비로그인 첫 화면: 대회 목록, 순위표 열람, 로그인 단추, 화면 아래 `build-sha`와 `submitter`
 - 첫 로그인 뒤 역할 선택 화면(`/welcome`): 출제자 또는 응시자를 한 번 고르면 바꿀 수 없음(`qz_profiles.role`, DB 트리거 `qz_profiles_role_lock`)
@@ -21,7 +23,7 @@
 
 ### 2.2 DB 설계
 
-ER 다이어그램은 `docs/DESIGN.md`의 mermaid 그림을 쓴다 [PDF에 그림으로 넣기]. 라이브 DB 정의는 `db/schema.sql`(커밋 `86e2e2b`). 6개 표: `qz_profiles`, `qz_contests`, `qz_contest_sources`(자료를 출제자만 읽도록 분리), `qz_questions`, `qz_attempts`(`late`, `leave_count`, `layout` 추가), `qz_responses`. 접근 제한은 강의 7장(DB 트리거와 RPC)과 8장(RLS, 열 단위 권한)을 함께 쓴다. 앱에는 secret 키가 없다.
+ER 다이어그램: `report/er-diagram.svg`(PDF에 그림으로 넣기, 렌더링 모양은 PDF로 만들 때 눈으로 확인해야 함 `[확인 필요]`). 라이브 DB 정의는 `db/schema.sql`(커밋 `86e2e2b`). 6개 표: `qz_profiles`, `qz_contests`, `qz_contest_sources`(자료를 출제자만 읽도록 분리), `qz_questions`, `qz_attempts`(`late`, `leave_count`, `layout` 추가), `qz_responses`. 접근 제한은 강의 7장(DB 트리거와 RPC)과 8장(RLS, 열 단위 권한)을 함께 쓴다. 앱에는 secret 키가 없다.
 
 ### 2.3 서브에이전트와 스킬
 
@@ -37,11 +39,12 @@ ER 다이어그램은 `docs/DESIGN.md`의 mermaid 그림을 쓴다 [PDF에 그�
 - 한계: spec-checker는 공고 PDF를 열지 못했다고 보고했다. 그래서 표지 이름의 공고 원문 대조는 내가 PDF 텍스트를 추출해 직접 했다(2.6절 점검 코드를 로그인 전, 출제자, 응시자 화면에서 실행).
 - `rule-check` 명령과 `rule-evidence` 스킬은 `[확인 필요: 실제로 호출한 기록이 있는지 대화기록에서 확인하기 전에는 활용했다고 쓰지 않는다]`.
 
-### 2.4 MCP 대화 화면 3가지 [캡처 필요, 아직 없음]
+### 2.4 MCP 대화 화면 3가지
 
-1. Playwright MCP로 배포 앱 기능을 시험한 대화 화면
-2. Supabase MCP로 테이블과 접근 설정(RLS 정책, 테이블 권한)을 확인한 대화 화면. 단, `db/schema.sql`을 내보낸 세션이 읽기 전용 조회를 했으므로 그 화면을 쓸 수 있는지 `[확인 필요]`
-3. Supabase MCP로 접근 설정을 바꾼 대화 화면. 지금까지 MCP로 한 변경은 마이그레이션 002(함수 본문 변경)뿐이다. 이것이 「접근 설정」 변경으로 인정되는지 `[확인 필요]`. 아니라면 무해한 변경을 하나 해야 하며, 마감 뒤에는 할 수 없다.
+1. Playwright MCP로 배포 앱 기능을 시험한 대화 화면: 비로그인 첫 화면(대회 목록, build-sha, submitter), 외부인의 순위표 열람, 깃허브 로그인 단추의 github.com 이동과 `/auth/callback` 복귀, 비로그인의 `/attempt` 접근이 `/login`으로 보내지는 것 4가지를 확인했다. `[캡처 필요: 요청 문장과 Playwright 호출 줄이 한 화면에 보이는 캡처 1장]`
+2. Supabase MCP로 접근 설정을 확인한 화면(읽기 전용): 6개 표의 RLS 켜짐, 정책 6개, 표 권한, anon이 부를 수 있는 함수. 결과가 `db/schema.sql`과 일치했다.
+3. Supabase MCP로 접근 설정을 바꾼 화면: `qz_responses`에 시험용 정책 `qz_tmp_test`(`for select to authenticated using (false)`)를 만들고, 확인한 뒤 지우고, 정책 목록이 다시 비어 있음(`[]`)을 확인했다(`execute_sql`, 마이그레이션 이력에는 남지 않음). 이어서 출제자 계정으로 `qz_responses`, `qz_attempts` 조회와 `qz_responses` 추가 요청을 보내 모두 HTTP 403(`permission denied`)을 확인했다. 이 403은 표 권한 때문이라 정책 제거 자체의 증거는 아니며 정책 제거는 `pg_policies` 조회 결과로 확인했다.
+4. 이 세션이 직접 한 DB 작업은 읽기 조회, 마이그레이션 002 적용 확인, 시험 데이터 삽입과 삭제(`execute_sql`)다. 스키마(`db/schema.sql`)는 마이그레이션 002 이후 바뀌지 않았다.
 
 ### 2.5 클로드의 결과가 실제와 달랐던 곳
 
@@ -59,10 +62,11 @@ ER 다이어그램은 `docs/DESIGN.md`의 mermaid 그림을 쓴다 [PDF에 그�
 - 폴더를 옮길 때 `.git`이 따라갈 것이라고 클로드가 말했으나 실제로는 복사되지 않아 `.git`을 다시 만들었다(이 세션 초반). 클로드의 말이 실제 동작과 달랐던 사례다. 쓰려면 대화기록의 그 응답과 시각을 찾아 `[확인 필요]`. 규칙 위반 사례가 아니라서 「알린 곳」은 필요 없다.
 - 「새로 고침해도 화면이 안 바뀐다」는 내 오진은 재시험으로 오진임을 확인해 사례에서 뺐다. 오진을 버리고 결과를 기록하지 않은 것은 올바른 처리였다.
 
-### 2.6 깃허브 로그인 [캡처 필요]
+### 2.6 깃허브 로그인
 
 - 설정 과정: GitHub OAuth App 생성 → Supabase Authentication에 GitHub 제공자 등록(콜백 URL `https://qzbtekjdkudxzkguhoez.supabase.co/auth/v1/callback`) → 배포 주소를 Supabase Site URL, Redirect URLs, GitHub OAuth App Homepage URL에 등록. 흐름: `signInWithOAuth` → GitHub → `/auth/callback` → `/welcome`.
-- 사용 화면 캡처: GitHub 인증 화면, 역할 선택 화면, 로그인한 화면.
+- 설정 캡처(client secret은 가림): `github-setup-1-oauth-app-top.jpg`, `github-setup-2-homepage-callback.jpg`(Homepage URL과 Redirect URI), `github-setup-3-supabase-provider.jpg`(Client ID가 두 곳에서 같고 콜백 주소가 서로 맞물림).
+- 사용 화면 캡처: `github-1-app-login-page.jpg`, `github-2-github-signin.jpg`, `github-3-logged-in-app.jpg`(헤더 `s3y2ung-beep (응시자)`). `[캡처 필요: GitHub 승인(Authorize) 화면과 역할 선택 화면. 이미 가입된 계정이라 이번에 재현하지 못함. 처음 로그인 때의 캡처가 있으면 사용]`
 - 실제로 겪은 일: 첫 시도에서 GitHub의 「unicorn」 오류 화면이 떴고 재시도하니 로그인됐다. githubstatus는 정상이었고 원인은 확인하지 못했다.
 
 ### 2.7 시험 결과 요약(직접 실행)
@@ -78,7 +82,7 @@ ER 다이어그램은 `docs/DESIGN.md`의 mermaid 그림을 쓴다 [PDF에 그�
 |---|---|
 | 서버 동작이 화면에 반영되기까지 약 4초 | 확인하지 못함. Vercel 함수와 Supabase의 지역이 다른 것이 의심되나 측정하지 않았다 |
 | 시험 계정을 대시보드에서 지울 때 「Database error deleting user」 | 원인 확인함: `qz_contests.setter_id`, `qz_attempts.player_id`의 외래 키에 연쇄 삭제가 없고, 문항 가드 트리거가 시작 뒤 삭제를 막음. 설계상 약점이며 고치지 않았다 |
-| 채점 DB에 시험 대회 4개와 시험 계정 3개가 남음 | 정리 SQL은 마련했으나 마감 전에 실행하지 않았다면 남는다 `[확인 필요]` |
+| 시험 데이터 정리가 대시보드에서 막힘 | 해결함: 시험 대회 5개와 시험 계정 3개를 `execute_sql` 한 트랜잭션에서 지웠다(시작 뒤 삭제를 가드가 막으므로 그 트랜잭션에서만 `session_replication_role = replica`, 연쇄 삭제가 꺼지므로 응답, 응시, 문항, 자료, 대회 순으로 직접 삭제). 뒤에 대회, 문항, 응시, 응답 0개, 계정과 프로필 6개씩(채점용 5개와 본인), 가드 트리거 4개 켜짐을 조회로 확인했다. 따라서 증거 파일에 적힌 시험 대회 id들은 지금 DB에 없다 |
 | `result`가 URL의 `?r=` 값을 그대로 보여 줌 | 서버가 만든 문구인지 구분하지 않음. 규칙 위반은 아니지만 위조 가능. 고치지 않았다 |
 | 역할 선택 화면에 `data-testid` 없음 | 공고가 요구하는지 확인하지 못함 |
 | 대회 목록 최대 1000개 | 공고 2.6.1은 한도가 없다고 보는데 코드에 `.limit(1000)`이 있음. 현실적 영향은 없다고 판단했으나 시험하지 않았다 |
